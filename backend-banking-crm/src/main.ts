@@ -16,9 +16,9 @@ async function bootstrap() {
 
   // 2. Mengaktifkan Keamanan CORS agar Frontend Next.js bisa berkomunikasi
   app.enableCors({
-    origin: ['http://localhost:3000'], // Port aplikasi Next.js Anda
+    origin: '*',
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: true,
+    credentials: false, // Ubah dari true menjadi false
   });
 
   const configService = app.get(ConfigService);
