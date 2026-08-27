@@ -8,7 +8,12 @@ export const cekSaldo = createAsyncThunk(
   'teller/cekSaldo',
   async (norek: number, { rejectWithValue }) => {
     try {
-      const res = await axios.get(`${API_URL}/cek-saldo/${norek}`);
+      // PERBAIKAN: Menyisipkan header bypass langsung di Axios request
+      const res = await axios.get(`${API_URL}/cek-saldo/${norek}`, {
+        headers: {
+          'ngrok-skip-browser-warning': 'true',
+        },
+      });
       return res.data;
     } catch (err: any) {
       return rejectWithValue(err.response?.data?.message || 'Gagal cek saldo');

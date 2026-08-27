@@ -7,13 +7,6 @@ const nextConfig: NextConfig = {
         source: '/api/transaksi/:path*',
         destination:
           'https://undergo-prism-grout.ngrok-free.dev/transaksi/:path*',
-        // PERBAIKAN KRISITIAL: Melewati halaman peringatan Ngrok secara otomatis
-        headers: [
-          {
-            key: 'ngrok-skip-browser-warning',
-            value: 'true',
-          },
-        ],
       },
     ];
   },
