@@ -1,7 +1,14 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async rewrites() {
+    return [
+      {
+        source: '/api/transaksi/:path*',
+        destination: 'https://undergo-prism-grout.ngrok-free.dev/transaksi/:path*',
+      },
+    ];
+  },
 };
 
 export default nextConfig;

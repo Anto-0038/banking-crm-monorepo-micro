@@ -1,9 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import axios from 'axios';
 
-// Mengambil URL dari Environment Variable Vercel, jika tidak ada baru fallback ke localhost
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-const API_URL = `${BASE_URL}/transaksi`;
+const API_URL = '/api/transaksi';
 
 // --- THUNKS UNTUK 5 FITUR ---
 export const cekSaldo = createAsyncThunk(

@@ -9,16 +9,21 @@ async function bootstrap() {
   // 1. Mengaktifkan Fitur Validasi Input DTO Global
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true, // Mengabaikan properti data gaib yang tidak terdaftar di DTO
-      transform: true, // Mengonversi tipe data request secara otomatis
+      whitelist: true,
+      transform: true,
     }),
   );
 
-  // 2. Mengaktifkan Keamanan CORS agar Frontend Next.js bisa berkomunikasi
+  // 2. Mengaktifkan Keamanan CORS Terstandarisasi & Paling Longgar
   app.enableCors({
-    origin: '*',
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: false, // Ubah dari true menjadi false
+    origin: '*', // Mengizinkan semua domain (Vercel, HP, lokal) untuk mengakses API
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    allowedHeaders:
+      'Content-Type, Accept, Authorization, X-Requested-With, ngrok-skip-browser-warning',
+    exposedHeaders: 'Access-Control-Allow-Origin',
+    credentials: false, // Wajib false jika origin menggunakan '*' agar disetujui browser
+    preflightContinue: false,
+    optionsSuccessStatus: 204, // Mengembalikan status 204 No Content yang standar untuk preflight OPTIONS
   });
 
   const configService = app.get(ConfigService);
