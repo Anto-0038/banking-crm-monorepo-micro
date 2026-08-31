@@ -1,8 +1,50 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": "src",
+  "sourceRoot": "apps/backend-banking-crm/src",
   "compilerOptions": {
-    "deleteOutDir": true
+    "deleteOutDir": true,
+    "webpack": true,
+    "tsConfigPath": "apps/backend-banking-crm/tsconfig.app.json"
+  },
+  "monorepo": true,
+  "root": "apps/backend-banking-crm",
+  "projects": {
+    "api-gateway": {
+      "type": "application",
+      "root": "apps/api-gateway",
+      "entryFile": "main",
+      "sourceRoot": "apps/api-gateway/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/api-gateway/tsconfig.app.json"
+      }
+    },
+    "backend-banking-crm": {
+      "type": "application",
+      "root": "apps/backend-banking-crm",
+      "entryFile": "main",
+      "sourceRoot": "apps/backend-banking-crm/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/backend-banking-crm/tsconfig.app.json"
+      }
+    },
+    "shared-dtos": {
+      "type": "library",
+      "root": "libs/shared-dtos",
+      "entryFile": "index",
+      "sourceRoot": "libs/shared-dtos/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/shared-dtos/tsconfig.lib.json"
+      }
+    },
+    "transaction-service": {
+      "type": "application",
+      "root": "apps/transaction-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/transaction-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/transaction-service/tsconfig.app.json"
+      }
+    }
   }
 }

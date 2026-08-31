@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
       {
         source: '/api/transaksi/:path*',
         destination:
-          'https://undergo-prism-grout.ngrok-free.dev/transaksi/:path*',
+          //'https://undergo-prism-grout.ngrok-free.dev/transaksi/:path*',
+          'http://localhost:3002/api/transaksi/:path*',
       },
     ];
   },

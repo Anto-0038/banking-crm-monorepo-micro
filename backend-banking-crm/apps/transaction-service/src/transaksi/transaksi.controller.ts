@@ -1,21 +1,26 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Param,
-  ParseIntPipe,
-} from '@nestjs/common';
+// apps/transaction-service/src/transaksi/transaksi.controller.ts
+import { Controller } from '@nestjs/common';
+// 1. Impor decorator khusus microservices bawaan NestJS [21/08/2026]
+import { MessagePattern, Payload } from '@nestjs/microservices';
 import { TransaksiService } from './transaksi.service';
+import {
+  CekSaldoDto,
+  TransaksiTunaiDto,
+  TransferDto,
+  BayarTeleponDto,
+} from '@app/shared-dtos';
 
-@Controller('transaksi')
+@Controller() // 🟢 Route string ('transaksi') dikosongkan karena dialihkan ke rute internal TCP
 export class TransaksiController {
   constructor(private readonly transaksiService: TransaksiService) {}
 
-  // 1. USE CASE: Cek Saldo
-  @Get('cek-saldo/:norek')
-  async handleCekSaldo(@Param('norek', ParseIntPipe) norek: number) {
-    const hasil = await this.transaksiService.cekSaldo(norek);
+  // 6. jika dari gateway Anda mengirim { cmd: 'cek_saldo' }, maka potongan kode ini yang langsung menyala --> USE CASE: Cek Saldo via TCP
+  @MessagePattern({ cmd: 'cek_saldo' })
+  async handleCekSaldo(@Payload() data: CekSaldoDto) {
+    // 7. Setelah menangkap data, fungsi ini langsung meneruskan (melempar) tugas ke file berikutnya, yaitu transaksi.service.ts
+    //Baris ini menunggu sampai 'return akun' di service selesai dieksekusi. Begitu data 'akun' tiba, data tersebut langsung disimpan ke dalam variabel 'hasil'.
+    const hasil = await this.transaksiService.cekSaldo(data.norek);
+    // 10. SEKETIKA BARIS DI BAWAH INI LANGSUNG TERPICU DAN MENYALA! Variabel 'hasil' yang tadinya berupa data mentah database dibongkar dan diformat ulang menjadi data siap pakai untuk dikirim ke API Gateway.
     return {
       norek: String(hasil.norek).padStart(5, '0'),
       nama: hasil.nama,
@@ -23,9 +28,9 @@ export class TransaksiController {
     };
   }
 
-  // 2. USE CASE: Setor Tunai
-  @Post('setor')
-  async handleSetorTunai(@Body() body: { norek: number; jumlah: number }) {
+  // USE CASE: Setor Tunai via TCP
+  @MessagePattern({ cmd: 'setor_tunai' })
+  async handleSetorTunai(@Payload() body: TransaksiTunaiDto) {
     const hasil = await this.transaksiService.setorTunai(
       body.norek,
       body.jumlah,
@@ -39,9 +44,9 @@ export class TransaksiController {
     };
   }
 
-  // 3. USE CASE: Tarik Tunai
-  @Post('tarik')
-  async handleTarikTunai(@Body() body: { norek: number; jumlah: number }) {
+  // USE CASE: Tarik Tunai via TCP
+  @MessagePattern({ cmd: 'tarik_tunai' })
+  async handleTarikTunai(@Payload() body: TransaksiTunaiDto) {
     const hasil = await this.transaksiService.tarikTunai(
       body.norek,
       body.jumlah,
@@ -55,15 +60,11 @@ export class TransaksiController {
     };
   }
 
-  // 4. USE CASE: Transfer Antar Rekening
-  @Post('transfer')
+  // USE CASE: Transfer Antar Rekening via TCP
+  @MessagePattern({ cmd: 'transfer_antar_rekening' })
   async handleTransfer(
-    @Body()
-    body: {
-      norekPengirim: number;
-      norekTujuan: number;
-      jumlah: number;
-    },
+    @Payload()
+    body: TransferDto,
   ) {
     const hasil = await this.transaksiService.transfer(
       body.norekPengirim,
@@ -93,12 +94,9 @@ export class TransaksiController {
     };
   }
 
-  // 6. code berikut adalah gerbang masuk dari slice --> USE CASE: Pembayaran Tagihan Telepon, dengan mencocokan endpoint /bayar-telepon
-  @Post('bayar-telepon')
-  //dekorator @Body() ini berfungsi membongkar paket JSON||data
-  async handleBayarTelepon(@Body() body: { norek: number; noTelp: string }) {
-    //9. Baris inilah yang bertugas menerima dan menangkap data hasil kembalian (return value) dari fungsi di lapisan service.
-    //variabel hasil inilah yang menampung objek yang dikirim oleh return dari TransaksiService
+  // USE CASE: Pembayaran Tagihan Telepon via TCP
+  @MessagePattern({ cmd: 'bayar_tagihan_telepon' })
+  async handleBayarTelepon(@Payload() body: BayarTeleponDto) {
     const hasil = await this.transaksiService.bayarTelepon(
       body.norek,
       body.noTelp,
@@ -116,7 +114,6 @@ export class TransaksiController {
         minute: '2-digit',
       });
 
-    //10. Potongan kode yang melempar data langsung ke Frontend (FE) adalah seluruh blok return { ... };
     return {
       norekPengirim: String(body.norek).padStart(5, '0'),
       namaPengirim: hasil.namaPengirim,

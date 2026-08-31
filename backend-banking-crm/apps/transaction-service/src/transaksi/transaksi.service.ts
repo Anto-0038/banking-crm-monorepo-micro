@@ -17,15 +17,20 @@ export class TransaksiService {
     @InjectRepository(TransaksiNasabah)
     private readonly transaksiNasabahRepository: Repository<TransaksiNasabah>,
 
-    private readonly dataSource: DataSource, // Digunakan untuk query table TRANSAKSI_TELKOM & transaksi atomik
+    private readonly dataSource: DataSource,
   ) {}
 
-  // 1. USE CASE: Cek Saldo
+  // 8. kode yang terpicu pertama kali adalah nama fungsi (method) async cekSaldo(norek: number) beserta baris kode pertama yang berada di dalam tanda kurung kurawal { ... }USE CASE: Cek Saldo
+  // Fungsi ini langsung menyala dan menangkap angka nomor rekening (norek) dari controller
   async cekSaldo(norek: number): Promise<MasterBank> {
+    // BARIS PERTAMA DI DALAM FUNGSI INI YANG LANGSUNG DIEKSEKUSI:
+    // Baris ini langsung menembak query SQL ke Supabase untuk mencari data nasabah
     const akun = await this.masterBankRepository.findOne({ where: { norek } });
+    // Baris berikutnya (Validasi apakah akun nasabah ditemukan atau tidak)
     if (!akun) {
       throw new NotFoundException('Nomor rekening tidak ditemukan');
     }
+    // 9. Mengembalikan data mentah dari database ke controller
     return akun;
   }
 
@@ -132,9 +137,7 @@ export class TransaksiService {
     };
   }
 
-  // 7. baris code yang terhubung dari controller --> USE CASE: Pembayaran Tagihan Telepon
-  // Controller memanggil fungsi bayarTelepon di dalam Service untuk melakukan pengecekan saldo, pemotongan uang, dan pencatatan mutasi ke database (transaksi-nasabah.entity.ts).
-
+  // 5. USE CASE: Bayar Telepon
   async bayarTelepon(norek: number, noTelp: string) {
     const pengirim = await this.cekSaldo(norek);
 
@@ -207,8 +210,6 @@ export class TransaksiService {
 
     const pengirimTerupdate = await this.cekSaldo(norek);
 
-    // 8. Setelah proses transaksi sukses disimpan ke database (manager.save) dan saldo terbaru diambil (this.cekSaldo), blok return di bawah membungkus informasi penting tersebut ke dalam sebuah objek.
-    //Kata kunci return melemparkan objek berisi namaPengirim, namaTujuan, nominalTransfer, dan sisaSaldoPengirim keluar dari fungsi bayarTelepon.
     return {
       namaPengirim: pengirim.nama,
       namaTujuan: namaPelanggan || 'PELANGGAN TELKOM', // ✅ FIX 5: Gunakan namaPelanggan

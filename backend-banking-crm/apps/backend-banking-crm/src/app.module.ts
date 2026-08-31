@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { TransaksiModule } from './transaksi/transaksi.module';
 
 @Module({
   imports: [
@@ -45,8 +44,6 @@ import { TransaksiModule } from './transaksi/transaksi.module';
         };
       },
     }),
-
-    TransaksiModule,
   ],
 })
 export class AppModule {}
